@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Pill Counter</title>
+</head>
+
+<body style="text-align:center;font-family:Arial;background:#f2f2f2;">
+
+<h1>SMART PILL COUNTER</h1>
+
+<h3>Pilih Warna Obat</h3>
+
+<select id="colorSelect" style="padding:10px;">
+    <option value="green">Hijau</option>
+    <option value="red">Merah</option>
+    <option value="yellow">Kuning</option>
+    <option value="white">Putih</option>
+    <option value="gray">Abu-Abu</option>
+</select>
+
+<br><br>
+
+<!-- TOGGLE BUTTON -->
+<button id="toggleBtn"
+        onclick="toggleCamera()"
+        style="padding:10px 20px;background:green;color:white;">
+    START
+</button>
+
+<br><br>
+
+<!-- QUIT BUTTON -->
+<button onclick="quitApp()"
+        style="padding:10px 20px;background:black;color:white;">
+    CLOSE PROGRAM
+</button>
+
+<p id="message" style="margin-top:20px;font-weight:bold;"></p>
+
+<script>
+
+let running = false;
+
+function toggleCamera() {
+    let selectedColor = document.getElementById("colorSelect").value;
+
+    fetch("/toggle", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            color: selectedColor
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if(data.status === "started"){
+            running = true;
+
+            document.getElementById("toggleBtn").innerText = "STOP";
+            document.getElementById("toggleBtn").style.background = "red";
+        }
+
+        if(data.status === "stopped"){
+            running = false;
+
+            document.getElementById("toggleBtn").innerText = "START";
+            document.getElementById("toggleBtn").style.background = "green";
+        }
+
+    });
+}
+
+function quitApp() {
+    fetch("/quit")
+    .then(res => res.json())
+    .then(data => {
+
+        if(data.status === "closed"){
+            document.getElementById("message").innerText =
+            "Program sudah ditutup, silakan tutup tab.";
+        }
+
+        // tetap pertahankan auto close tab
+        setTimeout(() => {
+            window.close();
+        }, 500);
+
+    });
+}
+
+</script>
+
+</body>
+</html>
